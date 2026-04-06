@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>VendorDirectory</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --blue:#1D4ED8;--blue-d:#1E40AF;--blue-l:#EFF6FF;--blue-r:#DBEAFE;
+  --green:#059669;--green-bg:#ECFDF5;--green-b:#A7F3D0;
+  --red:#DC2626;--red-d:#B91C1C;--red-bg:#FEF2F2;--red-b:#FECACA;
+  --amber:#D97706;--amber-bg:#FFFBEB;--amber-b:#FDE68A;
+  --s50:#F8FAFC;--s100:#F1F5F9;--s200:#E2E8F0;--s300:#CBD5E1;
+  --s400:#94A3B8;--s500:#64748B;--s700:#374151;--s800:#1E293B;--s900:#0F172A;
+}
+html,body{height:100%;font-family:'Plus Jakarta Sans','Segoe UI',sans-serif;background:var(--s50);color:var(--s900)}
+::-webkit-scrollbar{width:5px;height:5px}::-webkit-scrollbar-thumb{background:var(--s300);border-radius:99px}
+#login-screen{position:fixed;inset:0;background:linear-gradient(135deg,#0F172A 0%,#1E3A8A 50%,#0F172A 100%);display:flex;align-items:center;justify-content:center;z-index:999}
+.login-box{background:white;border-radius:16px;padding:40px 44px;width:420px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.login-logo{display:flex;align-items:center;gap:10px;margin-bottom:32px;justify-content:center}
+.login-logo-icon{width:40px;height:40px;border-radius:11px;background:linear-gradient(135deg,#1D4ED8,#0EA5E9);display:flex;align-items:center;justify-content:center}
+.login-title{font-size:22px;font-weight:800;color:var(--s900);text-align:center;margin-bottom:6px;letter-spacing:-.4px}
+.login-sub{font-size:13px;color:var(--s500);text-align:center;margin-bottom:28px}
+.login-field{margin-bottom:16px}
+.login-label{font-size:12px;font-weight:600;color:var(--s700);display:block;margin-bottom:5px}
+.login-input{width:100%;padding:11px 14px;border:1px solid var(--s200);border-radius:9px;font-family:inherit;font-size:13.5px;color:var(--s900);outline:none;transition:border .15s,box-shadow .15s}
+.login-input:focus{border-color:#93C5FD;box-shadow:0 0 0 3px var(--blue-r)}
+.login-btn{width:100%;padding:12px;background:var(--blue);color:white;border:none;border-radius:9px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;margin-top:6px;transition:background .15s}
+.login-btn:hover{background:var(--blue-d)}
+.login-error{background:var(--red-bg);border:1px solid var(--red-b);color:var(--red-d);font-size:12.5px;padding:10px 14px;border-radius:8px;margin-bottom:14px;display:none}
+.login-hint{font-size:11.5px;color:var(--s400);text-align:center;margin-top:18px;line-height:1.8}
+.login-hint b{color:var(--s700)}
+#app-shell{display:none;flex-direction:column;min-height:100vh}
+#topbar{background:white;border-bottom:1px solid var(--s200);padding:0 32px;height:58px;display:flex;align-items:center;gap:16px;box-shadow:0 1px 3px rgba(15,23,42,.06);position:sticky;top:0;z-index:50;flex-shrink:0}
+.logo-icon{width:33px;height:33px;border-radius:9px;background:linear-gradient(135deg,#1D4ED8,#0EA5E9);display:flex;align-items:center;justify-content:center}
+.logo-text{font-size:14px;font-weight:800;color:var(--s900);letter-spacing:-.3px;line-height:1.2}
+.logo-sub{font-size:10px;color:var(--s400);font-weight:500}
+#topbar-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+#user-info{display:flex;align-items:center;gap:8px;background:var(--s100);border-radius:8px;padding:6px 12px}
+#user-avatar{width:26px;height:26px;border-radius:50%;background:var(--blue);color:white;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0}
+#user-name-display{font-size:12px;font-weight:600;color:var(--s700)}
+#user-role-display{font-size:10px;color:var(--s400)}
+.logout-btn{background:none;border:1px solid var(--s200);color:var(--s500);font-family:inherit;font-size:11px;font-weight:600;padding:6px 12px;border-radius:7px;cursor:pointer;transition:all .15s}
+.logout-btn:hover{border-color:var(--red-b);color:var(--red)}
+#view-toggle{display:flex;gap:3px;background:var(--s100);border-radius:9px;padding:3px}
+.mode-btn{padding:6px 14px;border-radius:6px;border:1px solid transparent;background:transparent;font-family:inherit;font-size:12px;font-weight:500;color:var(--s500);cursor:pointer;transition:all .15s}
+.mode-btn.on{background:var(--blue);color:white;border-color:var(--blue);font-weight:600}
+.notif-btn{position:relative;width:34px;height:34px;border-radius:8px;border:1px solid var(--s200);background:white;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .15s}
+.notif-btn:hover{border-color:#93C5FD}
+.notif-badge{position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;background:var(--red);color:white;border-radius:99px;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid white;padding:0 3px}
+#notif-panel{position:fixed;top:66px;right:32px;width:360px;background:white;border-radius:12px;border:1px solid var(--s200);box-shadow:0 8px 30px rgba(15,23,42,.12);z-index:60;display:none}
+#notif-panel.open{display:block}
+.notif-head{padding:14px 18px;border-bottom:1px solid var(--s100);display:flex;justify-content:space-between;align-items:center}
+.notif-head-title{font-size:13px;font-weight:700;color:var(--s900)}
+.notif-mark-all{font-size:11px;font-weight:600;color:var(--blue);background:none;border:none;cursor:pointer;font-family:inherit}
+.notif-list{max-height:360px;overflow-y:auto}
+.notif-item{padding:12px 18px;border-bottom:1px solid var(--s100);display:flex;gap:10px;cursor:pointer;transition:background .15s}
+.notif-item:hover{background:var(--s50)}
+.notif-item.unread{background:var(--blue-l)}
+.notif-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.notif-text{font-size:12.5px;color:var(--s700);line-height:1.5}
+.notif-time{font-size:11px;color:var(--s400);margin-top:3px}
+#main{padding:28px 32px;flex:1}
+.hidden{display:none!important}
+.card{background:white;border-radius:12px;border:1px solid var(--s200);box-shadow:0 1px 3px rgba(15,23,42,.05)}
+.btn{border:none;font-family:inherit;font-weight:600;cursor:pointer;border-radius:8px;transition:all .15s;display:inline-flex;align-items:center;gap:6px}
+.btn-p{background:var(--blue);color:white;padding:10px 22px;font-size:13px}.btn-p:hover{background:var(--blue-d)}
+.btn-s{background:white;color:var(--s700);border:1px solid #D1D5DB;padding:10px 20px;font-size:13px}.btn-s:hover{background:#F9FAFB}
+.btn-d{background:var(--red);color:white;padding:10px 22px;font-size:13px}.btn-d:hover{background:var(--red-d)}
+.btn-g{background:var(--green);color:white;padding:10px 22px;font-size:13px}.btn-g:hover{background:#047857}
+.btn-a{background:var(--amber);color:white;padding:10px 22px;font-size:13px}.btn-a:hover{background:#B45309}
+.btn-sm{padding:5px 12px;font-size:11px}
+.pill{background:none;border:1px solid var(--s200);color:var(--s500);font-family:inherit;font-size:12px;font-weight:500;padding:6px 14px;border-radius:99px;cursor:pointer;transition:all .15s}
+.pill:hover{border-color:#93C5FD;color:var(--blue)}
+.pill.on{background:var(--blue-l);border-color:#93C5FD;color:#1D4ED8;font-weight:600}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:700}
+.ba{background:var(--green-bg);border:1px solid var(--green-b);color:var(--green)}
+.bt{background:var(--red-bg);border:1px solid var(--red-b);color:var(--red)}
+.bs{background:var(--amber-bg);border:1px solid var(--amber-b);color:var(--amber)}
+.bdot{width:5px;height:5px;border-radius:50%;display:inline-block}
+.ba .bdot{background:var(--green)}.bt .bdot{background:var(--red)}.bs .bdot{background:var(--amber)}
+.alert-banner{border-radius:10px;padding:14px 20px;margin-bottom:24px;display:flex;align-items:flex-start;gap:14px}
+.alert-red{background:var(--red-bg);border:1px solid var(--red-b)}
+.alert-green{background:var(--green-bg);border:1px solid var(--green-b)}
+.alert-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.filter-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+#vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.vc{padding:18px 20px;position:relative;overflow:hidden;cursor:pointer;transition:all .15s}
+.vc:hover{border-color:#93C5FD!important;box-shadow:0 2px 12px rgba(37,99,235,.1);transform:translateY(-1px)}
+.vc-bar{position:absolute;top:0;left:0;right:0;height:3px}
+.vlogo{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:white;letter-spacing:.5px;flex-shrink:0}
+.search-wrap{position:relative}
+.search-wrap svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);pointer-events:none}
+.si{padding:9px 12px 9px 34px;border:1px solid var(--s200);border-radius:9px;background:white;font-family:inherit;font-size:13px;color:var(--s900);outline:none;transition:border .15s}
+.si:focus{border-color:#93C5FD;box-shadow:0 0 0 3px var(--blue-r)}
+.si::placeholder{color:var(--s400)}
+#drawer-overlay{display:none;position:fixed;inset:0;background:rgba(15,23,42,.35);z-index:90}
+#drawer-overlay.open{display:block}
+#drawer{position:fixed;top:0;right:-430px;bottom:0;width:410px;background:white;border-left:1px solid var(--s200);box-shadow:-4px 0 24px rgba(15,23,42,.1);display:flex;flex-direction:column;z-index:100;transition:right .25s cubic-bezier(.4,0,.2,1)}
+#drawer.open{right:0}
+#dhead{padding:20px 24px;border-bottom:1px solid var(--s200);display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
+#dbody{flex:1;overflow-y:auto;padding:22px 24px}
+#dfoot{padding:16px 24px;border-top:1px solid var(--s200);flex-shrink:0}
+.dr{display:flex;justify-content:space-between;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--s100)}
+.dl{font-size:12px;color:var(--s500);flex-shrink:0;margin-right:16px}
+.dv{font-size:12.5px;color:var(--s700);font-weight:500;text-align:right}
+.ar{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--s100);font-size:12.5px;color:var(--s700)}
+.ai{width:22px;height:22px;border-radius:50%;background:var(--green);color:white;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;flex-shrink:0}
+#admin-layout{display:flex;gap:24px;align-items:flex-start}
+#admin-main{flex:1;min-width:0}
+#admin-sidebar{width:230px;flex-shrink:0}
+.atabs{display:flex;border-bottom:1px solid var(--s200);margin-bottom:24px;gap:0;overflow-x:auto}
+.atab{background:none;border:none;border-bottom:2px solid transparent;font-family:inherit;font-size:12.5px;font-weight:500;color:var(--s500);cursor:pointer;padding:11px 14px;transition:all .15s;white-space:nowrap}
+.atab:hover{color:var(--s900)}
+.atab.on{color:var(--blue);border-bottom-color:var(--blue);font-weight:700}
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+thead tr{background:#F8FAFC;border-bottom:1px solid var(--s200)}
+th{padding:10px 16px;font-size:11px;font-weight:600;color:var(--s500);letter-spacing:.6px;text-transform:uppercase;text-align:left;white-space:nowrap}
+td{padding:12px 16px;border-bottom:1px solid var(--s100);font-size:13px;color:var(--s700);vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:#F8FAFC}
+.fc{padding:28px 32px;max-width:560px}
+.fg{margin-bottom:16px}
+.fl{font-size:12px;font-weight:600;color:var(--s700);display:block;margin-bottom:5px}
+.fi2{width:100%;padding:9px 12px;border:1px solid #D1D5DB;border-radius:8px;font-family:inherit;font-size:13px;color:var(--s900);outline:none;background:white;transition:border .15s,box-shadow .15s}
+.fi2:focus{border-color:#93C5FD;box-shadow:0 0 0 3px var(--blue-r)}
+.fi2::placeholder{color:var(--s400)}
+select.fi2{cursor:pointer}
+textarea.fi2{min-height:100px;resize:vertical;line-height:1.6}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.scrd{padding:18px 20px;margin-bottom:14px}
+.sct{font-size:11px;font-weight:700;color:var(--s500);text-transform:uppercase;letter-spacing:.6px;margin-bottom:14px}
+.sr{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--s100)}
+.sl{font-size:12.5px;color:var(--s500)}
+.sv{font-size:14px;font-weight:700}
+.pw{margin-bottom:14px}
+.pv{font-size:12px;font-weight:600;color:var(--s700);margin-bottom:4px}
+.pb{background:var(--s100);border-radius:99px;height:6px;overflow:hidden}
+.pf{height:100%;border-radius:99px;transition:width .4s}
+.pl{font-size:11px;color:var(--s400);margin-top:3px}
+.er{display:grid;grid-template-columns:1fr 1fr 120px 90px 80px;gap:8px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--s100)}
+.er:last-child{border-bottom:none}
+.ec{font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;white-space:nowrap}
+.ecrit{background:var(--red-bg);color:var(--red);border:1px solid var(--red-b)}
+.ewarn{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-b)}
+.eok{background:var(--green-bg);color:var(--green);border:1px solid var(--green-b)}
+.ei{padding:14px 18px;border-bottom:1px solid var(--s100);display:flex;gap:14px;align-items:flex-start;cursor:pointer}
+.ei:hover{background:var(--s50)}
+.ei:last-child{border-bottom:none}
+.eiicon{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+#email-overlay{display:none;position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:200;align-items:center;justify-content:center}
+#email-overlay.open{display:flex}
+#email-modal{background:white;border-radius:14px;width:520px;max-height:85vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.emhead{padding:22px 26px;border-bottom:1px solid var(--s200);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:white;border-radius:14px 14px 0 0}
+.embody{padding:22px 26px}
+.empre{background:#F8FAFC;border:1px solid var(--s200);border-radius:8px;padding:16px;font-size:13px;color:var(--s700);line-height:1.7;white-space:pre-wrap}
+#toast{position:fixed;bottom:26px;right:26px;background:var(--s900);color:white;padding:13px 18px;border-radius:9px;font-size:13px;font-weight:500;box-shadow:0 8px 28px rgba(0,0,0,.18);display:flex;align-items:center;gap:10px;z-index:300;opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .2s,transform .2s;max-width:360px}
+#toast.show{opacity:1;transform:none}
+.ti{width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0}
+.tok{background:#10B981}.terr{background:var(--red)}.tinf{background:var(--amber)}
+@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.fade{animation:fi .2s ease}
+</style>
+</head>
+<body>
+
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="login-logo-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <span style="font-size:18px;font-weight:800;color:var(--s900)">VendorDirectory</span>
+    </div>
+    <div class="login-title">Welcome back</div>
+    <div class="login-sub">Sign in to access the Approved Vendor Registry</div>
+    <div class="login-error" id="login-error">Invalid email or password. Please try again.</div>
+    <div class="login-field">
+      <label class="login-label">Email Address</label>
+      <input class="login-input" id="lemail" type="email" placeholder="you [at] company.com"/>
+    </div>
+    <div class="login-field">
+      <label class="login-label">Password</label>
+      <input class="login-input" id="lpass" type="password" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;"/>
+    </div>
+    <button class="login-btn" id="signin-btn">Sign In</button>
+    <div class="login-hint">
+      <b>Demo accounts:</b><br>
+      Employee: <b>employee / password</b><br>
+      Admin: <b>admin / password</b>
+    </div>
+  </div>
+</div>
+
+<div id="app-shell">
+  <div id="topbar">
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="logo-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div><div class="logo-text">VendorDirectory</div><div class="logo-sub">Approved Vendor Registry</div></div>
+    </div>
+    <div id="topbar-right">
+      <div class="notif-btn" id="notif-btn" onclick="toggleNotif()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0" stroke="var(--s600,#475569)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="notif-badge hidden" id="nbadge">0</span>
+      </div>
+      <div id="user-info">
+        <div id="user-avatar">?</div>
+        <div><div id="user-name-display">—</div><div id="user-role-display">—</div></div>
+      </div>
+      <button class="logout-btn" id="logout-btn">Sign Out</button>
+      <div id="view-toggle" class="hidden">
+        <button class="mode-btn on" id="vbtn-emp" onclick="setView('employee')">Employee</button>
+        <button class="mode-btn" id="vbtn-adm" onclick="setView('admin')">Admin</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="notif-panel">
+    <div class="notif-head"><span class="notif-head-title">Notifications</span><button class="notif-mark-all" onclick="markAllRead()">Mark all read</button></div>
+    <div class="notif-list" id="nlist"></div>
+  </div>
+
+  <div id="main">
+    <div id="emp-view" class="fade">
+      <div id="alert-area"></div>
+      <div class="filter-bar">
+        <div class="search-wrap">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="8" stroke="#9CA3AF" stroke-width="2"/><path d="m21 21-4.35-4.35" stroke="#9CA3AF" stroke-width="2" stroke-linecap="round"/></svg>
+          <input class="si" id="emp-search" placeholder="Search vendors&hellip;" oninput="renderGrid()" style="width:260px"/>
+        </div>
+        <button class="pill on" data-f="all" onclick="setF(this,'emp')">All</button>
+        <button class="pill" data-f="active" onclick="setF(this,'emp')">Active</button>
+        <button class="pill" data-f="terminated" onclick="setF(this,'emp')">Terminated</button>
+        <button class="pill" data-f="suspended" onclick="setF(this,'emp')">Suspended</button>
+        <div id="dept-emp" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+      </div>
+      <div id="vgrid"></div>
+    </div>
+
+    <div id="admin-view" class="hidden fade">
+      <div id="admin-layout">
+        <div id="admin-main">
+          <div class="atabs">
+            <button class="atab on" onclick="setATab(this,'dir')">Directory</button>
+            <button class="atab" onclick="setATab(this,'term')">Terminate / Suspend</button>
+            <button class="atab" onclick="setATab(this,'add')">Add Vendor</button>
+            <button class="atab" onclick="setATab(this,'esc')">Escalations</button>
+            <button class="atab" onclick="setATab(this,'elog')">Email Log</button>
+          </div>
+          <div id="tab-dir" class="fade">
+            <div class="filter-bar">
+              <div class="search-wrap">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="8" stroke="#9CA3AF" stroke-width="2"/><path d="m21 21-4.35-4.35" stroke="#9CA3AF" stroke-width="2" stroke-linecap="round"/></svg>
+                <input class="si" id="adm-search" placeholder="Search&hellip;" oninput="renderAdmTable()" style="width:220px"/>
+              </div>
+              <button class="pill on" data-f="all" onclick="setF(this,'adm')">All</button>
+              <button class="pill" data-f="active" onclick="setF(this,'adm')">Active</button>
+              <button class="pill" data-f="terminated" onclick="setF(this,'adm')">Terminated</button>
+              <button class="pill" data-f="suspended" onclick="setF(this,'adm')">Suspended</button>
+              <div id="dept-adm" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+            </div>
+            <div class="card" style="overflow:hidden">
+              <div class="tbl-wrap"><table>
+                <thead><tr><th>Vendor</th><th>Category</th><th>Dept</th><th>Status</th><th>Eff. Date</th><th>Acked</th><th></th></tr></thead>
+                <tbody id="adm-tbody"></tbody>
+              </table></div>
+            </div>
+          </div>
+          <div id="tab-term" class="hidden fade">
+            <div class="card fc">
+              <div style="font-size:15px;font-weight:700;color:var(--s900);margin-bottom:4px">Update Vendor Status</div>
+              <div style="font-size:13px;color:var(--s500);margin-bottom:24px">Terminating a vendor notifies all affected employees immediately and starts the acknowledgement clock.</div>
+              <div class="fg"><label class="fl">Select Vendor *</label><select class="fi2" id="tv-vendor"><option value="">-- Choose --</option></select></div>
+              <div class="frow">
+                <div class="fg"><label class="fl">New Status *</label><select class="fi2" id="tv-status"><option value="terminated">Terminated</option><option value="suspended">Suspended</option></select></div>
+                <div class="fg"><label class="fl">Effective Date *</label><input type="date" class="fi2" id="tv-date"/></div>
+              </div>
+              <div class="frow">
+                <div class="fg"><label class="fl">Escalate After (days)</label><input type="number" class="fi2" id="tv-esc" value="3" min="1" max="30"/></div>
+                <div class="fg"><label class="fl">Replacement Tool</label><input type="text" class="fi2" id="tv-repl" placeholder="e.g. Use Microsoft OneDrive"/></div>
+              </div>
+              <div class="fg"><label class="fl">Notice to Employees *</label><textarea class="fi2" id="tv-reason" placeholder="Explain why and what to use instead&hellip;"></textarea></div>
+              <div style="display:flex;gap:10px;margin-top:8px">
+                <button class="btn btn-d" id="term-submit-btn">Broadcast &amp; Update</button>
+                <button class="btn btn-s" onclick="goTab('dir')">Cancel</button>
+              </div>
+            </div>
+          </div>
+          <div id="tab-add" class="hidden fade">
+            <div class="card fc">
+              <div style="font-size:15px;font-weight:700;color:var(--s900);margin-bottom:4px">Add New Vendor</div>
+              <div style="font-size:13px;color:var(--s500);margin-bottom:24px">New vendors appear in the employee directory as approved and active.</div>
+              <div class="frow">
+                <div class="fg"><label class="fl">Vendor Name *</label><input class="fi2" id="av-name" placeholder="e.g. Microsoft Azure"/></div>
+                <div class="fg"><label class="fl">Category *</label><input class="fi2" id="av-cat" placeholder="e.g. Cloud Infrastructure"/></div>
+              </div>
+              <div class="frow">
+                <div class="fg"><label class="fl">Contact</label><input class="fi2" id="av-contact" placeholder="e.g. support [at] vendor.com"/></div>
+                <div class="fg"><label class="fl">Department(s)</label><input class="fi2" id="av-dept" placeholder="e.g. IT, Engineering"/></div>
+              </div>
+              <div style="display:flex;gap:10px;margin-top:8px">
+                <button class="btn btn-g" id="add-submit-btn">Add to Directory</button>
+                <button class="btn btn-s" onclick="goTab('dir')">Cancel</button>
+              </div>
+            </div>
+          </div>
+          <div id="tab-esc" class="hidden fade">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+              <div><div style="font-size:15px;font-weight:700;color:var(--s900)">Escalations</div><div style="font-size:13px;color:var(--s500);margin-top:2px">Employees overdue on acknowledgements.</div></div>
+              <button class="btn btn-a" id="esc-all-btn">Send All Reminders</button>
+            </div>
+            <div class="card" style="overflow:hidden" id="esc-wrap"></div>
+          </div>
+          <div id="tab-elog" class="hidden fade">
+            <div style="margin-bottom:16px"><div style="font-size:15px;font-weight:700;color:var(--s900)">Email Log</div><div style="font-size:13px;color:var(--s500);margin-top:2px">All system-generated notifications.</div></div>
+            <div class="card" id="elog-wrap" style="overflow:hidden"></div>
+          </div>
+        </div>
+        <div id="admin-sidebar">
+          <div class="card scrd"><div class="sct">Registry</div><div id="stat-rows"></div></div>
+          <div class="card scrd"><div class="sct">Acknowledgements</div><div id="ack-prog"></div></div>
+          <div class="card scrd"><div class="sct">By Department</div><div id="dept-bkdn"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="drawer-overlay" onclick="closeDrawer()"></div>
+<div id="drawer">
+  <div id="dhead"><span style="font-size:14px;font-weight:700;color:var(--s900)">Vendor Details</span><button onclick="closeDrawer()" style="background:none;border:none;font-size:22px;color:var(--s400);cursor:pointer;line-height:1">&#x00D7;</button></div>
+  <div id="dbody"></div>
+  <div id="dfoot"></div>
+</div>
+
+<div id="email-overlay" onclick="closeEM()">
+  <div id="email-modal" onclick="event.stopPropagation()">
+    <div class="emhead"><span style="font-size:14px;font-weight:700;color:var(--s900)">Email Preview</span><button onclick="closeEM()" style="background:none;border:none;font-size:22px;color:var(--s400);cursor:pointer">&#x00D7;</button></div>
+    <div class="embody" id="em-body"></div>
+  </div>
+</div>
+
+<div id="toast"><span class="ti tok" id="ticon">&#x2713;</span><span id="tmsg"></span></div>
+
+<script>
+
+// ── ACCOUNTS (no @ symbols to avoid Cloudflare) ──
+var ACCOUNTS = [
+  {u:'employee', p:'password', name:'J. Smith',  role:'employee', dept:'Engineering', initials:'JS'},
+  {u:'admin',    p:'password', name:'A. Rivera', role:'admin',    dept:'Procurement', initials:'AR'},
+];
+
+var EMPLOYEES = [
+  {name:'J. Smith',   dept:'Engineering'}, {name:'T. Moore',  dept:'Finance'},
+  {name:'R. Patel',   dept:'IT'},          {name:'L. Wu',     dept:'Finance'},
+  {name:'D. Chen',    dept:'IT'},          {name:'A. Torres', dept:'Legal'},
+  {name:'B. Nguyen',  dept:'Legal'},       {name:'P. Garcia', dept:'Security'},
+  {name:'E. Brown',   dept:'Engineering'}, {name:'F. Wilson', dept:'Engineering'},
+  {name:'C. Johnson', dept:'Finance'},     {name:'S. Kim',    dept:'HR'},
+  {name:'M. Lee',     dept:'Marketing'},
+];
+
+var LCOLORS = ['#2563EB','#7C3AED','#0891B2','#059669','#DC2626','#D97706','#4F46E5','#0F766E'];
+function lc(n){return LCOLORS[n.charCodeAt(0)%LCOLORS.length];}
+function mkLogo(n){return n.split(' ').map(function(w){return w[0];}).join('').slice(0,2).toUpperCase();}
+
+var vendors = [
+  {id:1, name:'DocuSign',             cat:'E-Signature',           logo:'DS', st:'active',     eff:null,         reason:'', repl:'', added:'2021-03-10', contact:'support (at) docusign.com',    dept:'Legal',          depts:['Legal'],                 esc:3, acked:[], termAt:null},
+  {id:2, name:'Salesforce',           cat:'CRM',                   logo:'SF', st:'active',     eff:null,         reason:'', repl:'', added:'2020-01-15', contact:'enterprise (at) salesforce.com',dept:'Sales, Marketing',depts:['Sales','Marketing'],      esc:3, acked:[], termAt:null},
+  {id:3, name:'DataBridge Solutions', cat:'Data Processing',       logo:'DB', st:'terminated', eff:'2025-02-01', reason:'Contract expired. Use Azure Data Factory for all data pipeline needs.', repl:'Azure Data Factory', added:'2022-06-01', contact:'N/A', dept:'Engineering, IT',  depts:['Engineering','IT'],       esc:3, acked:['J. Smith','T. Moore'], termAt:Date.now()-5*864e5},
+  {id:4, name:'CloudVault Inc.',      cat:'Cloud Storage',         logo:'CV', st:'terminated', eff:'2025-03-15', reason:'Replaced by Microsoft OneDrive. All files must be migrated by April 30.', repl:'Microsoft OneDrive', added:'2021-09-20', contact:'N/A', dept:'All Departments', depts:['All'],                   esc:3, acked:['R. Patel','L. Wu','D. Chen','A. Torres'], termAt:Date.now()-2*864e5},
+  {id:5, name:'FlexPay Systems',      cat:'Payment Processing',    logo:'FP', st:'terminated', eff:'2025-01-08', reason:'Vendor failed SOC 2 audit. Use Stripe. Do not submit invoices via FlexPay.', repl:'Stripe', added:'2022-11-01', contact:'N/A', dept:'Finance, Treasury', depts:['Finance','Treasury'],     esc:2, acked:[], termAt:Date.now()-4*864e5},
+  {id:6, name:'Slack',                cat:'Communications',        logo:'SL', st:'active',     eff:null,         reason:'', repl:'', added:'2019-07-01', contact:'support (at) slack.com',       dept:'All Departments', depts:['All'],                   esc:3, acked:[], termAt:null},
+  {id:7, name:'SecureSign Pro',       cat:'E-Signature',           logo:'SS', st:'suspended',  eff:'2025-03-28', reason:'Under security review. Do not use until further notice.', repl:'Use DocuSign in the meantime.', added:'2023-01-10', contact:'legal (at) securesign.com', dept:'Legal', depts:['Legal'], esc:3, acked:['B. Nguyen'], termAt:Date.now()-864e5},
+  {id:8, name:'Workday',              cat:'HR / Payroll',          logo:'WD', st:'active',     eff:null,         reason:'', repl:'', added:'2020-04-01', contact:'support (at) workday.com',     dept:'HR, Finance',     depts:['HR','Finance'],          esc:3, acked:[], termAt:null},
+  {id:9, name:'TrustID Verify',       cat:'Identity Verification', logo:'TI', st:'terminated', eff:'2025-04-01', reason:'Replaced by Okta Identity Cloud. All provisioning must go through IT.', repl:'Okta Identity Cloud', added:'2023-05-15', contact:'N/A', dept:'IT, Security',    depts:['IT','Security'],         esc:3, acked:[], termAt:Date.now()-3*864e5},
+  {id:10,name:'Zoom',                 cat:'Video Conferencing',    logo:'ZM', st:'active',     eff:null,         reason:'', repl:'', added:'2020-03-20', contact:'support (at) zoom.us',         dept:'All Departments', depts:['All'],                   esc:3, acked:[], termAt:null},
+];
+
+var emailLog = [
+  {id:1, type:'termination', subj:'[Action Required] Vendor Terminated: DataBridge Solutions', vendor:'DataBridge Solutions', to:'Engineering, IT (8 employees)', sent:new Date(Date.now()-5*864e5).toLocaleString(), body:'Dear Team,\n\nDataBridge Solutions has been terminated effective 2025-02-01.\n\nReason: Contract expired.\nReplacement: Azure Data Factory\n\nPlease acknowledge within 3 days.\n\nProcurement Team'},
+  {id:2, type:'escalation',  subj:'[ESCALATION] Unacknowledged: FlexPay Systems — 4 days overdue', vendor:'FlexPay Systems', to:'C. Johnson, T. Moore, L. Wu (+ managers)', sent:new Date(Date.now()-864e5).toLocaleString(), body:'Dear Manager,\n\nThe following employees have NOT acknowledged FlexPay Systems termination after 4 days:\n\n• C. Johnson (Finance)\n• T. Moore (Finance)\n• L. Wu (Finance)\n\nPlease follow up immediately.\n\nVendorDirectory System'},
+  {id:3, type:'termination', subj:'[Action Required] Vendor Terminated: FlexPay Systems', vendor:'FlexPay Systems', to:'Finance, Treasury (5 employees)', sent:new Date(Date.now()-4*864e5).toLocaleString(), body:'Dear Team,\n\nFlexPay Systems has been terminated effective 2025-01-08.\n\nReason: Failed SOC 2 audit.\nReplacement: Stripe\n\nDo not submit any new invoices via FlexPay.\n\nProcurement Team'},
+];
+
+var notifs = {
+  'J. Smith':[
+    {id:1,text:'FlexPay Systems terminated — acknowledgement required.',time:'2 hours ago',read:false,vid:5},
+    {id:2,text:'TrustID Verify terminated — acknowledgement required.',time:'1 day ago',read:false,vid:9},
+    {id:3,text:'DataBridge Solutions termination acknowledged.',time:'3 days ago',read:true,vid:3},
+  ],
+  'A. Rivera':[
+    {id:1,text:'5 employees have not acknowledged FlexPay termination.',time:'1 hour ago',read:false,vid:5},
+    {id:2,text:'Escalation: TrustID Verify — 3 days without acknowledgement.',time:'4 hours ago',read:false,vid:9},
+  ],
+};
+
+var CU = null; // current user
+var CV = 'employee';
+var EF = 'all', AF = 'all', EDF = 'all', ADF = 'all';
+var OVD = null;
+
+// ── WIRE UP BUTTONS (avoids inline onclick issues) ──
+document.getElementById('signin-btn').addEventListener('click', doLogin);
+document.getElementById('logout-btn').addEventListener('click', doLogout);
+document.getElementById('term-submit-btn').addEventListener('click', doTerminate);
+document.getElementById('add-submit-btn').addEventListener('click', doAddVendor);
+document.getElementById('esc-all-btn').addEventListener('click', sendAllEsc);
+
+document.getElementById('lemail').addEventListener('keydown', function(e){if(e.key==='Enter') doLogin();});
+document.getElementById('lpass').addEventListener('keydown', function(e){if(e.key==='Enter') doLogin();});
+
+document.addEventListener('click', function(e){
+  var p=document.getElementById('notif-panel'), b=document.getElementById('notif-btn');
+  if(p.classList.contains('open') && !p.contains(e.target) && !b.contains(e.target)) p.classList.remove('open');
+});
+
+// ── LOGIN ──
+function doLogin(){
+  var u = document.getElementById('lemail').value.trim().toLowerCase();
+  var p = document.getElementById('lpass').value;
+  var acct = null;
+  for(var i=0;i<ACCOUNTS.length;i++){
+    if(ACCOUNTS[i].u===u && ACCOUNTS[i].p===p){acct=ACCOUNTS[i];break;}
+  }
+  if(!acct){
+    document.getElementById('login-error').style.display='block';
+    return;
+  }
+  document.getElementById('login-error').style.display='none';
+  CU = acct;
+  document.getElementById('login-screen').style.display='none';
+  var shell=document.getElementById('app-shell');
+  shell.style.display='flex';
+  document.getElementById('user-avatar').textContent=acct.initials;
+  document.getElementById('user-name-display').textContent=acct.name;
+  document.getElementById('user-role-display').textContent=acct.role==='admin'?'Administrator':'Employee';
+  if(acct.role==='admin'){
+    document.getElementById('view-toggle').classList.remove('hidden');
+    setView('admin');
+  } else {
+    document.getElementById('view-toggle').classList.add('hidden');
+    setView('employee');
+  }
+  buildDeptFilters();
+  renderNotifBadge();
+  render();
+}
+
+function doLogout(){
+  CU=null;
+  document.getElementById('login-screen').style.display='flex';
+  document.getElementById('app-shell').style.display='none';
+  document.getElementById('lemail').value='';
+  document.getElementById('lpass').value='';
+  document.getElementById('notif-panel').classList.remove('open');
+}
+
+// ── VIEW ──
+function setView(v){
+  CV=v;
+  document.getElementById('emp-view').classList.toggle('hidden',v!=='employee');
+  document.getElementById('admin-view').classList.toggle('hidden',v!=='admin');
+  document.getElementById('vbtn-emp').classList.toggle('on',v==='employee');
+  document.getElementById('vbtn-adm').classList.toggle('on',v==='admin');
+  closeDrawer();
+  render();
+}
+
+// ── ADMIN TABS ──
+function setATab(btn,tab){
+  document.querySelectorAll('.atab').forEach(function(b){b.classList.remove('on');});
+  btn.classList.add('on');
+  goTab(tab);
+}
+
+function goTab(tab){
+  ['dir','term','add','esc','elog'].forEach(function(t){
+    document.getElementById('tab-'+t).classList.toggle('hidden',t!==tab);
+  });
+  if(tab==='term') populateTermDD();
+  if(tab==='esc')  renderEsc();
+  if(tab==='elog') renderELog();
+}
+
+// ── DEPT FILTERS ──
+function buildDeptFilters(){
+  var depts={};
+  vendors.forEach(function(v){v.depts.forEach(function(d){depts[d]=1;});});
+  var list=['All'].concat(Object.keys(depts).filter(function(d){return d!=='All';}).sort());
+  ['emp','adm'].forEach(function(scope){
+    var wrap=document.getElementById('dept-'+scope);
+    if(!wrap) return;
+    var cur = scope==='emp'?EDF:ADF;
+    wrap.innerHTML=list.map(function(d){
+      var val=d==='All'?'all':d;
+      return '<button class="pill'+(cur===val?' on':'')+'" data-dept="'+val+'" onclick="setDF(this,\''+scope+'\')">'+(d==='All'?'All Depts':d)+'</button>';
+    }).join('');
+  });
+}
+
+function setDF(btn,scope){
+  var wrap=btn.closest('div');
+  wrap.querySelectorAll('.pill').forEach(function(p){p.classList.remove('on');});
+  btn.classList.add('on');
+  var v=btn.dataset.dept;
+  if(scope==='emp'){EDF=v;renderGrid();renderAlerts();}
+  else{ADF=v;renderAdminTable();}
+}
+
+// ── FILTERS ──
+function setF(btn,scope){
+  var bar=btn.closest('.filter-bar');
+  bar.querySelectorAll('[data-f]').forEach(function(p){p.classList.remove('on');});
+  btn.classList.add('on');
+  var v=btn.dataset.f;
+  if(scope==='emp'){EF=v;renderGrid();renderAlerts();}
+  else{AF=v;renderAdminTable();}
+}
+
+function getFilt(q,sf,df){
+  var qlo=(q||'').toLowerCase();
+  return vendors.filter(function(v){
+    var sm=!qlo||v.name.toLowerCase().indexOf(qlo)>-1||v.cat.toLowerCase().indexOf(qlo)>-1||v.dept.toLowerCase().indexOf(qlo)>-1;
+    var fm=sf==='all'||v.st===sf;
+    var dm=df==='all'||v.depts.indexOf('All')>-1||v.depts.indexOf(df)>-1||v.depts.some(function(d){return d.toLowerCase()===df.toLowerCase();});
+    return sm&&fm&&dm;
+  });
+}
+
+// ── RENDER ──
+function render(){
+  renderAlerts();
+  renderGrid();
+  renderAdminTable();
+  renderAdminSidebar();
+  populateTermDD();
+}
+
+function renderAlerts(){
+  if(!CU) return;
+  var area=document.getElementById('alert-area');
+  var unacked=vendors.filter(function(v){
+    return (v.st==='terminated'||v.st==='suspended')&&v.acked.indexOf(CU.name)<0&&isForUser(v);
+  });
+  if(!unacked.length){
+    area.innerHTML='<div class="alert-banner alert-green"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" style="flex-shrink:0;margin-top:1px"><path d="M22 11.08V12a10 10 0 11-5.93-9.14" stroke="#059669" stroke-width="2" stroke-linecap="round"/><path d="M22 4L12 14.01l-3-3" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><div><div style="font-size:13px;font-weight:700;color:#065F46">You\'re all caught up &mdash; no new vendor termination notices.</div></div></div>';
+  } else {
+    var links=unacked.map(function(v){return '<button class="btn btn-s btn-sm" style="border-color:var(--red-b);color:#991B1B" onclick="openDrawer('+v.id+')">'+v.name+' &rarr;</button>';}).join('');
+    area.innerHTML='<div class="alert-banner alert-red"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" style="flex-shrink:0;margin-top:1px"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" stroke="#DC2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="12" y1="9" x2="12" y2="13" stroke="#DC2626" stroke-width="2" stroke-linecap="round"/><line x1="12" y1="17" x2="12.01" y2="17" stroke="#DC2626" stroke-width="2" stroke-linecap="round"/></svg><div><div style="font-size:13px;font-weight:700;color:#991B1B;margin-bottom:8px">'+unacked.length+' vendor'+(unacked.length>1?'s are':' is')+' no longer approved &mdash; acknowledgement required</div><div class="alert-links">'+links+'</div></div></div>';
+  }
+}
+
+function isForUser(v){
+  if(!CU) return true;
+  if(v.depts.indexOf('All')>-1) return true;
+  return v.depts.some(function(d){return d.toLowerCase()===CU.dept.toLowerCase();});
+}
+
+function renderGrid(){
+  var q=document.getElementById('emp-search')?document.getElementById('emp-search').value:'';
+  var list=getFilt(q,EF,EDF);
+  var g=document.getElementById('vgrid');
+  if(!list.length){g.innerHTML='<div style="color:var(--s400);font-size:13px;grid-column:1/-1;padding:40px;text-align:center">No vendors match your filters.</div>';return;}
+  g.innerHTML=list.map(vcHTML).join('');
+}
+
+function vcHTML(v){
+  if(!CU) return '';
+  var color=lc(v.name);
+  var isA=v.st==='active';
+  var isTerm=v.st==='terminated';
+  var acked=v.acked.indexOf(CU.name)>-1;
+  var barC=isTerm?'#EF4444':v.st==='suspended'?'#F59E0B':'transparent';
+  var borderC=isA?'var(--s200)':'var(--red-b)';
+  var notice='',ackNote='';
+  if(!isA){
+    var ncls=isTerm?'vendor-notice-red':'vendor-notice-amber';
+    var nstyle=isTerm?'background:var(--red-bg);color:#991B1B':'background:var(--amber-bg);color:#92400E';
+    var nlabel=isTerm?'&#9888; Do not use':'&#9208; Suspended';
+    notice='<div style="font-size:11.5px;font-weight:500;border-radius:6px;padding:6px 10px;line-height:1.5;margin-top:6px;'+nstyle+'">'+nlabel+' &mdash; effective '+v.eff+(v.repl?'<br><b>Use instead:</b> '+v.repl:'')+'</div>';
+    ackNote=acked
+      ?'<div style="margin-top:8px;font-size:11px;color:var(--green);font-weight:600">&#10003; Acknowledged</div>'
+      :'<div style="margin-top:8px;font-size:11px;color:var(--red);font-weight:600">&#8226; Acknowledgement required</div>';
+  }
+  return '<div class="card vc" style="border-color:'+borderC+'" onclick="openDrawer('+v.id+')">'
+    +'<div class="vc-bar" style="background:'+barC+'"></div>'
+    +'<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">'
+    +'<div class="vlogo" style="background:'+color+'">'+v.logo+'</div>'+badgeHTML(v.st)+'</div>'
+    +'<div style="font-size:14px;font-weight:700;color:var(--s900);margin-bottom:3px">'+v.name+'</div>'
+    +'<div style="font-size:12px;color:var(--s500);margin-bottom:4px">'+v.cat+' &middot; <span style="font-size:11px;color:var(--s400)">'+v.dept+'</span></div>'
+    +notice+ackNote+'</div>';
+}
+
+// ── DRAWER ──
+function openDrawer(id){
+  OVD=id;
+  var v=vendors.filter(function(x){return x.id===id;})[0];
+  if(!v||!CU) return;
+  var color=lc(v.name);
+  var isA=v.st==='active';
+  var isTerm=v.st==='terminated';
+  var acked=v.acked.indexOf(CU.name)>-1;
+  var tbox='';
+  if(!isA){
+    var tbg=isTerm?'var(--red-bg)':'var(--amber-bg)';
+    var tbc=isTerm?'var(--red-b)':'var(--amber-b)';
+    var ttitle=isTerm?'&#9888; This vendor has been terminated':'&#9208; This vendor is suspended';
+    var tc=isTerm?'#991B1B':'#92400E';
+    tbox='<div style="border-radius:10px;padding:14px 16px;margin-top:16px;background:'+tbg+';border:1px solid '+tbc+'">'
+      +'<div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;color:'+tc+'">'+ttitle+'</div>'
+      +'<div style="font-size:12px;font-weight:500;margin-bottom:6px;color:'+tc+'"><b>Effective:</b> '+v.eff+'</div>'
+      +(v.repl?'<div style="font-size:12px;font-weight:600;margin-bottom:6px;color:'+tc+'">&#10003; Use instead: '+v.repl+'</div>':'')
+      +'<div style="font-size:13px;line-height:1.6;color:'+tc+'">'+v.reason+'</div></div>';
+  }
+  var dets=[
+    ['Department(s)',v.dept],
+    isA?['Contact',v.contact]:null,
+    ['Added',v.added],
+    !isA?['Escalate after',v.esc+' days']:null,
+  ].filter(Boolean).map(function(r){
+    return '<div class="dr"><span class="dl">'+r[0]+'</span><span class="dv">'+r[1]+'</span></div>';
+  }).join('');
+  var ackSec='';
+  if(!isA){
+    var arows=!v.acked.length
+      ?'<div style="font-size:12.5px;color:var(--s400);font-style:italic">No employees acknowledged yet.</div>'
+      :v.acked.map(function(n){return '<div class="ar"><div class="ai">&#10003;</div>'+n+'</div>';}).join('');
+    ackSec='<div style="font-size:12px;font-weight:700;color:var(--s700);text-transform:uppercase;letter-spacing:.5px;margin-top:20px;margin-bottom:10px">Acknowledged ('+v.acked.length+')</div>'+arows;
+  }
+  document.getElementById('dbody').innerHTML=
+    '<div style="display:flex;align-items:center;gap:14px;margin-bottom:20px">'
+    +'<div style="width:52px;height:52px;border-radius:13px;background:'+color+';display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;color:white;flex-shrink:0">'+v.logo+'</div>'
+    +'<div><div style="font-size:17px;font-weight:800;color:var(--s900);letter-spacing:-.3px">'+v.name+'</div>'
+    +'<div style="font-size:12.5px;color:var(--s500);margin-top:2px">'+v.cat+'</div></div></div>'
+    +badgeHTML(v.st)+tbox
+    +'<div style="margin-top:18px">'+dets+'</div>'+ackSec;
+  var foot='';
+  if(!isA){
+    if(acked){
+      foot='<div style="text-align:center;font-size:13px;color:var(--green);font-weight:600;padding:10px 0">&#10003; You have acknowledged this notice</div>';
+    } else {
+      foot='<div style="font-size:12px;color:var(--s500);margin-bottom:10px;line-height:1.5">By acknowledging, you confirm you will stop using this vendor immediately.</div>'
+        +'<button class="btn btn-p" style="width:100%" onclick="doAck('+id+')">I Acknowledge &mdash; Stop Using This Vendor</button>';
+    }
+  }
+  document.getElementById('dfoot').innerHTML=foot;
+  document.getElementById('drawer').classList.add('open');
+  document.getElementById('drawer-overlay').classList.add('open');
+}
+
+function closeDrawer(){
+  OVD=null;
+  document.getElementById('drawer').classList.remove('open');
+  document.getElementById('drawer-overlay').classList.remove('open');
+}
+
+function doAck(id){
+  var v=vendors.filter(function(x){return x.id===id;})[0];
+  if(!v||!CU||v.acked.indexOf(CU.name)>-1) return;
+  v.acked.push(CU.name);
+  var ns=(notifs[CU.name]||[]);
+  ns.forEach(function(n){if(n.vid===id) n.read=true;});
+  flash('You\'ve acknowledged the termination of '+v.name+'.');
+  render(); openDrawer(id); renderNotifBadge();
+}
+
+// ── ADMIN TABLE ──
+function renderAdminTable(){
+  var q=document.getElementById('adm-search')?document.getElementById('adm-search').value:'';
+  var list=getFilt(q,AF,ADF);
+  var tbody=document.getElementById('adm-tbody');
+  if(!tbody) return;
+  tbody.innerHTML=list.map(function(v){
+    var color=lc(v.name);
+    var ackCell=v.st==='active'?'<span style="font-size:12px;color:var(--s400)">—</span>'
+      :'<span style="font-size:12.5px;font-weight:600;color:'+(v.acked.length===0?'var(--red)':'var(--amber)')+'">'+v.acked.length+' / '+EMPLOYEES.length+'</span>';
+    var act=v.st==='active'?'<button class="btn btn-s btn-sm" onclick="prefillTerm('+v.id+')">Terminate</button>':'<span style="font-size:11px;color:var(--s400)">—</span>';
+    return '<tr><td><div style="display:flex;align-items:center;gap:10px">'
+      +'<div style="width:32px;height:32px;border-radius:8px;background:'+color+';display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:white;flex-shrink:0">'+v.logo+'</div>'
+      +'<div><div style="font-size:13px;font-weight:600;color:var(--s900)">'+v.name+'</div><div style="font-size:11px;color:var(--s400)">#'+v.id+'</div></div>'
+      +'</div></td><td style="color:var(--s500)">'+v.cat+'</td>'
+      +'<td style="color:var(--s500);font-size:12px">'+v.dept+'</td>'
+      +'<td>'+badgeHTML(v.st)+'</td>'
+      +'<td style="color:var(--s500)">'+( v.eff||'—')+'</td>'
+      +'<td>'+ackCell+'</td><td>'+act+'</td></tr>';
+  }).join('');
+}
+
+// ── ADMIN SIDEBAR ──
+function renderAdminSidebar(){
+  var sr=document.getElementById('stat-rows');
+  if(sr) sr.innerHTML=[
+    ['Total',vendors.length,'var(--s900)'],
+    ['Active',vendors.filter(function(v){return v.st==='active';}).length,'var(--green)'],
+    ['Terminated',vendors.filter(function(v){return v.st==='terminated';}).length,'var(--red)'],
+    ['Suspended',vendors.filter(function(v){return v.st==='suspended';}).length,'var(--amber)'],
+  ].map(function(r){return '<div class="sr"><span class="sl">'+r[0]+'</span><span class="sv" style="color:'+r[2]+'">'+r[1]+'</span></div>';}).join('');
+
+  var ap=document.getElementById('ack-prog');
+  var na=vendors.filter(function(v){return v.st!=='active';});
+  if(ap) ap.innerHTML=!na.length?'<div style="font-size:12px;color:var(--s400);font-style:italic">No terminated vendors.</div>'
+    :na.map(function(v){
+      var pct=EMPLOYEES.length?(v.acked.length/EMPLOYEES.length*100):0;
+      var fill=pct>70?'#059669':'#F59E0B';
+      return '<div class="pw"><div class="pv">'+v.name+'</div><div class="pb"><div class="pf" style="width:'+pct+'%;background:'+fill+'"></div></div><div class="pl">'+v.acked.length+'/'+EMPLOYEES.length+' acknowledged</div></div>';
+    }).join('');
+
+  var db=document.getElementById('dept-bkdn');
+  if(db){
+    var dm={};
+    vendors.filter(function(v){return v.st!=='active';}).forEach(function(v){
+      v.depts.forEach(function(d){
+        if(!dm[d]) dm[d]={tot:0,ack:0};
+        var emp=d==='All'?EMPLOYEES:EMPLOYEES.filter(function(e){return e.dept===d;});
+        dm[d].tot+=emp.length;
+        dm[d].ack+=emp.filter(function(e){return v.acked.indexOf(e.name)>-1;}).length;
+      });
+    });
+    var ent=Object.entries(dm);
+    db.innerHTML=!ent.length?'<div style="font-size:12px;color:var(--s400);font-style:italic">No data.</div>'
+      :ent.map(function(e){
+        var c=e[1].ack===e[1].tot?'var(--green)':'var(--amber)';
+        return '<div class="sr"><span class="sl">'+e[0]+'</span><span class="sv" style="color:'+c+';font-size:12px">'+e[1].ack+'/'+e[1].tot+'</span></div>';
+      }).join('');
+  }
+}
+
+// ── ESCALATIONS ──
+function renderEsc(){
+  var wrap=document.getElementById('esc-wrap');
+  if(!wrap) return;
+  var now=Date.now();
+  var rows=[];
+  vendors.filter(function(v){return v.st!=='active'&&v.termAt;}).forEach(function(v){
+    var days=Math.floor((now-v.termAt)/864e5);
+    EMPLOYEES.forEach(function(emp){
+      if(v.acked.indexOf(emp.name)<0){
+        rows.push({emp:emp,vendor:v,days:days,over:days-v.esc});
+      }
+    });
+  });
+  if(!rows.length){wrap.innerHTML='<div style="padding:48px;text-align:center;font-size:14px;color:var(--s400)">&#10003; No escalations &mdash; all employees are within the window.</div>';return;}
+  rows.sort(function(a,b){return b.over-a.over;});
+  var hdr='<div style="padding:11px 16px;border-bottom:1px solid var(--s200);background:#F8FAFC;display:grid;grid-template-columns:1fr 1fr 110px 80px 70px;gap:8px">'
+    +'<span style="font-size:11px;font-weight:600;color:var(--s500);text-transform:uppercase;letter-spacing:.6px">Employee</span>'
+    +'<span style="font-size:11px;font-weight:600;color:var(--s500);text-transform:uppercase;letter-spacing:.6px">Vendor</span>'
+    +'<span style="font-size:11px;font-weight:600;color:var(--s500);text-transform:uppercase;letter-spacing:.6px">Dept</span>'
+    +'<span style="font-size:11px;font-weight:600;color:var(--s500);text-transform:uppercase;letter-spacing:.6px">Status</span>'
+    +'<span></span></div>';
+  wrap.innerHTML=hdr+rows.map(function(r){
+    var cc=r.over>3?'ecrit':r.over>0?'ewarn':'eok';
+    var cl=r.over>0?r.over+'d overdue':r.days+'d';
+    return '<div class="er">'
+      +'<div><div style="font-size:13px;font-weight:600;color:var(--s900)">'+r.emp.name+'</div></div>'
+      +'<div style="font-size:12.5px;color:var(--s700)">'+r.vendor.name+'</div>'
+      +'<div style="font-size:12px;color:var(--s500)">'+r.emp.dept+'</div>'
+      +'<div><span class="ec '+cc+'">'+cl+'</span></div>'
+      +'<div><button class="btn btn-s btn-sm" onclick="sendRemind(\''+r.emp.name+'\',\''+r.vendor.name+'\')">Remind</button></div>'
+      +'</div>';
+  }).join('');
+}
+
+function sendAllEsc(){
+  var now=Date.now(); var count=0;
+  vendors.filter(function(v){return v.st!=='active'&&v.termAt;}).forEach(function(v){
+    var days=Math.floor((now-v.termAt)/864e5);
+    var over=EMPLOYEES.filter(function(e){return v.acked.indexOf(e.name)<0;});
+    if(over.length&&days>=v.esc){
+      count+=over.length;
+      emailLog.unshift({id:emailLog.length+1,type:'escalation',subj:'[ESCALATION] Unacknowledged: '+v.name+' — '+days+' days',vendor:v.name,to:over.map(function(e){return e.name;}).join(', ')+' (+ managers)',sent:new Date().toLocaleString(),body:'Escalation: '+over.length+' employees have not acknowledged '+v.name+' after '+days+' days.\n\n'+over.map(function(e){return '• '+e.name+' ('+e.dept+')';}).join('\n')});
+    }
+  });
+  flash(count?'Escalation emails sent to '+count+' employees.':'No overdue escalations found.', count?'ok':'info');
+  renderEsc();
+}
+
+function sendRemind(ename,vname){
+  emailLog.unshift({id:emailLog.length+1,type:'reminder',subj:'[Reminder] Please acknowledge: '+vname+' termination',vendor:vname,to:ename,sent:new Date().toLocaleString(),body:'Dear '+ename+',\n\nThis is a reminder that '+vname+' has been terminated.\n\nPlease log in and acknowledge.\n\nProcurement Team'});
+  flash('Reminder sent to '+ename+'.');
+}
+
+// ── EMAIL LOG ──
+function renderELog(){
+  var wrap=document.getElementById('elog-wrap');
+  if(!wrap) return;
+  var cfg={termination:{label:'Termination',ibg:'var(--red-bg)',ic:'var(--red)'},escalation:{label:'Escalation',ibg:'var(--amber-bg)',ic:'var(--amber)'},reminder:{label:'Reminder',ibg:'var(--blue-l)',ic:'var(--blue)'}};
+  wrap.innerHTML=emailLog.map(function(e){
+    var c=cfg[e.type]||cfg.reminder;
+    return '<div class="ei" onclick="previewEmail('+e.id+')">'
+      +'<div class="eiicon" style="background:'+c.ibg+'"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" stroke="'+c.ic+'" stroke-width="2"/><polyline points="22,6 12,13 2,6" stroke="'+c.ic+'" stroke-width="2" stroke-linecap="round"/></svg></div>'
+      +'<div style="flex:1"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">'
+      +'<div style="font-size:13px;font-weight:600;color:var(--s900)">'+e.subj+'</div>'
+      +'<span style="font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;background:'+c.ibg+';color:'+c.ic+';white-space:nowrap">'+c.label+'</span>'
+      +'</div><div style="font-size:11.5px;color:var(--s500);margin-top:2px">Vendor: '+e.vendor+' &middot; '+e.sent+'</div>'
+      +'<div style="font-size:11.5px;color:var(--s400);margin-top:2px">To: '+e.to+'</div>'
+      +'</div></div>';
+  }).join('')||'<div style="padding:40px;text-align:center;color:var(--s400);font-size:13px">No emails sent yet.</div>';
+}
+
+function previewEmail(id){
+  var e=emailLog.filter(function(x){return x.id===id;})[0];
+  if(!e) return;
+  var cfg={termination:{label:'Termination',c:'var(--red)'},escalation:{label:'Escalation',c:'var(--amber)'},reminder:{label:'Reminder',c:'var(--blue)'}};
+  var c=cfg[e.type]||cfg.reminder;
+  document.getElementById('em-body').innerHTML=
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">'
+    +'<div style="font-size:15px;font-weight:700;color:var(--s900)">'+e.subj+'</div>'
+    +'<span style="font-size:11px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--s100);color:'+c.c+'">'+c.label+'</span></div>'
+    +'<div style="background:var(--s50);border-radius:8px;padding:10px 14px;margin-bottom:10px;font-size:12.5px;color:var(--s700)"><b>To:</b> '+e.to+'</div>'
+    +'<div style="background:var(--s50);border-radius:8px;padding:10px 14px;margin-bottom:14px;font-size:12.5px;color:var(--s700)"><b>Sent:</b> '+e.sent+'</div>'
+    +'<div style="font-size:12px;font-weight:600;color:var(--s500);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px">Message Body</div>'
+    +'<div class="empre">'+e.body+'</div>';
+  document.getElementById('email-overlay').classList.add('open');
+}
+
+function closeEM(){ document.getElementById('email-overlay').classList.remove('open'); }
+
+// ── TERMINATE ──
+function populateTermDD(){
+  var sel=document.getElementById('tv-vendor');
+  if(!sel) return;
+  var cur=sel.value;
+  sel.innerHTML='<option value="">-- Choose --</option>';
+  vendors.filter(function(v){return v.st==='active';}).forEach(function(v){
+    var o=document.createElement('option');
+    o.value=v.id; o.textContent=v.name; sel.appendChild(o);
+  });
+  if(cur) sel.value=cur;
+}
+
+function prefillTerm(id){
+  goTab('term');
+  document.querySelectorAll('.atab').forEach(function(b,i){b.classList.toggle('on',i===1);});
+  setTimeout(function(){var s=document.getElementById('tv-vendor');if(s)s.value=id;},60);
+}
+
+function doTerminate(){
+  var id=parseInt(document.getElementById('tv-vendor').value);
+  var status=document.getElementById('tv-status').value;
+  var date=document.getElementById('tv-date').value;
+  var reason=document.getElementById('tv-reason').value.trim();
+  var repl=document.getElementById('tv-repl').value.trim();
+  var esc=parseInt(document.getElementById('tv-esc').value)||3;
+  if(!id||!date||!reason){flash('Please fill in all required fields.','err');return;}
+  var v=vendors.filter(function(x){return x.id===id;})[0];
+  if(!v) return;
+  v.st=status; v.eff=date; v.reason=reason; v.repl=repl; v.esc=esc; v.termAt=Date.now();
+  var affected=v.depts.indexOf('All')>-1?EMPLOYEES:EMPLOYEES.filter(function(e){return v.depts.indexOf(e.dept)>-1;});
+  emailLog.unshift({id:emailLog.length+1,type:'termination',
+    subj:'[Action Required] Vendor '+( status==='terminated'?'Terminated':'Suspended')+': '+v.name,
+    vendor:v.name, to:v.dept+' ('+affected.length+' employees)', sent:new Date().toLocaleString(),
+    body:'Dear Team,\n\n'+v.name+' has been '+status+' effective '+date+'.\n\nReason: '+reason+(repl?'\n\nReplacement: '+repl:'')+'\n\nPlease acknowledge within '+esc+' day'+(esc!==1?'s':'')+'.\n\nProcurement Team'});
+  affected.forEach(function(emp){
+    if(!notifs[emp.name]) notifs[emp.name]=[];
+    notifs[emp.name].unshift({id:Date.now(),text:v.name+' has been '+status+'. Acknowledgement required.',time:'Just now',read:false,vid:v.id});
+  });
+  flash(v.name+' updated. Emails sent to '+affected.length+' employees.');
+  ['tv-vendor','tv-date','tv-reason','tv-repl'].forEach(function(id){var el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('tv-esc').value='3';
+  goTab('dir');
+  document.querySelectorAll('.atab').forEach(function(b,i){b.classList.toggle('on',i===0);});
+  render(); renderNotifBadge();
+}
+
+// ── ADD VENDOR ──
+function doAddVendor(){
+  var name=document.getElementById('av-name').value.trim();
+  var cat=document.getElementById('av-cat').value.trim();
+  var contact=document.getElementById('av-contact').value.trim()||'—';
+  var dept=document.getElementById('av-dept').value.trim()||'All Departments';
+  if(!name||!cat){flash('Name and category are required.','err');return;}
+  var depts=dept.split(',').map(function(d){return d.trim();});
+  vendors.push({id:Date.now(),name:name,cat:cat,logo:mkLogo(name),st:'active',eff:null,reason:'',repl:'',added:new Date().toISOString().split('T')[0],contact:contact,dept:dept,depts:depts,esc:3,acked:[],termAt:null});
+  flash(name+' added to the directory.');
+  ['av-name','av-cat','av-contact','av-dept'].forEach(function(id){var el=document.getElementById(id);if(el)el.value='';});
+  goTab('dir');
+  document.querySelectorAll('.atab').forEach(function(b,i){b.classList.toggle('on',i===0);});
+  render();
+}
+
+// ── NOTIFICATIONS ──
+function renderNotifBadge(){
+  if(!CU) return;
+  var n=(notifs[CU.name]||[]).filter(function(x){return !x.read;}).length;
+  var b=document.getElementById('nbadge');
+  b.textContent=n; b.classList.toggle('hidden',n===0);
+}
+
+function toggleNotif(){
+  document.getElementById('notif-panel').classList.toggle('open');
+  renderNotifPanel();
+}
+
+function renderNotifPanel(){
+  if(!CU) return;
+  var ns=notifs[CU.name]||[];
+  var list=document.getElementById('nlist');
+  if(!ns.length){list.innerHTML='<div style="padding:32px;text-align:center;font-size:13px;color:var(--s400)">No notifications</div>';return;}
+  list.innerHTML=ns.map(function(n){
+    return '<div class="notif-item'+(n.read?'':' unread')+'" onclick="clickNotif('+n.id+')">'
+      +'<div class="notif-dot" style="background:'+(n.read?'var(--s300)':'var(--blue)')+'"></div>'
+      +'<div><div class="notif-text">'+n.text+'</div><div class="notif-time">'+n.time+'</div></div></div>';
+  }).join('');
+}
+
+function clickNotif(id){
+  var ns=notifs[CU.name]||[];
+  var n=ns.filter(function(x){return x.id===id;})[0];
+  if(n){n.read=true;if(n.vid) openDrawer(n.vid);}
+  renderNotifBadge(); renderNotifPanel();
+  document.getElementById('notif-panel').classList.remove('open');
+}
+
+function markAllRead(){
+  (notifs[CU.name]||[]).forEach(function(n){n.read=true;});
+  renderNotifBadge(); renderNotifPanel();
+}
+
+// ── BADGE ──
+function badgeHTML(st){
+  var m={active:{cls:'ba',l:'Active'},terminated:{cls:'bt',l:'Terminated'},suspended:{cls:'bs',l:'Suspended'}};
+  var x=m[st]||m.active;
+  return '<span class="badge '+x.cls+'"><span class="bdot"></span>'+x.l+'</span>';
+}
+
+// ── TOAST ──
+var ttimer;
+function flash(msg,type){
+  type=type||'ok';
+  var t=document.getElementById('toast'),ic=document.getElementById('ticon'),tm=document.getElementById('tmsg');
+  tm.textContent=msg;
+  ic.className='ti '+(type==='err'?'terr':type==='info'?'tinf':'tok');
+  ic.innerHTML=type==='err'?'&#x2715;':'&#x2713;';
+  t.classList.add('show');
+  clearTimeout(ttimer);
+  ttimer=setTimeout(function(){t.classList.remove('show');},3500);
+}
+
+</script>
+</body>
+</html>
